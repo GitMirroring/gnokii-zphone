@@ -7,16 +7,16 @@ CC=gcc
 MOC=moc
 UIC=uic
 
-INCS = -I$(OPIEDIR)/include        -I$(QTDIR)/include           -I/usr/include/qte2           -I../gnokii/include            -I$(QPEDIR)/include
+INCS = -I$(OPIEDIR)/include -I$(QTDIR)/include -I/usr/include/qte2 -I../gnokii/include -I$(QPEDIR)/include
 
 LIBS = -L$(QTDIR)/lib
 
-CFLAGS = -c                    -pipe                  -DQWS                   -fno-exceptions          -fno-rtti                 -Wall                      -W                          -O2                          -fno-default-inline           -DNO_DEBUG
+CFLAGS = -c -pipe -DQWS -fno-exceptions -fno-rtti -Wall -W -O2 -fno-default-inline -DNO_DEBUG
 
 all: main
 
 clean:
-	/bin/rm -f *.o mainwin.moc.cpp smssend.moc.cpp 
+	rm -f *.o mainwin.moc.cpp smssend.moc.cpp
 
 main.o: main.cpp
 	$(GPLUSPLUS) $(CFLAGS) $(LIBS) $(INCS) -o main.o main.cpp

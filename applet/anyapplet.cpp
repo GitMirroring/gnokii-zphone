@@ -151,8 +151,6 @@ void AnyApplet::timerEvent(QTimerEvent *)
 	}
 
 	pixmap_list = QStringList::split("\n", QTextStream(listfile).read());
-
-
 	if (1)
 		update ();
 }
