@@ -1,20 +1,32 @@
 #!/bin/bash
 
 show() {
-echo $PICPATH/signal$SIGNAL > $VARPATH.active.list
-echo $PICPATH/bat$BATT >> $VARPATH.active.list
+if [ $GPRS == 1 ]; then echo $PICPATH/gprs >> $VARPATH.active.list; fi
+echo $PICPATH/signal$SIGNAL >> $VARPATH.active.list
+echo $PICPATH/batt$BATT >> $VARPATH.active.list
+if [ $SMS == 1 ]; then echo $PICPATH/sms >> $VARPATH.active.list; fi
+if [ $LOSTCALL == 1 ]; then echo $PICPATH/lostcall >> $VARPATH.active.list; fi
 }
 
 demo() {
 SIGNAL=0
 BATT=0
+COUNTER=0
 while true; do
     SIGNAL=$[SIGNAL+1]
     BATT=$[BATT+1]
+    COUNTER=$[COUNTER+1]
     if [ $SIGNAL == 15 ]; then SIGNAL=0; fi
     if [ $BATT == 14 ]; then BATT=0; fi
+    if [ $COUNTER == 10 ]; then COUNTER=0; fi
+    SMS=0
+    LOSTCALL=0
+    GPRS=0
+    if [ $COUNTER == 3 ]; then SMS=1; fi
+    if [ $COUNTER == 6 ]; then LOSTCALL=1; fi
+    if [ $COUNTER -lt 5 ]; then GPRS=1; fi
     show
-    sleep 1
+    sleep 2
 done
 }
 
