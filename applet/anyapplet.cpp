@@ -41,7 +41,7 @@
 
 //===========================================================================
 
-#define VARPATH "/tmp/"
+#define VARPATH "/tmp/anyapplet."
 
 AnyApplet::AnyApplet ( QWidget *parent, const char *name )
 		: QWidget ( parent, name )
@@ -98,7 +98,7 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 	/* Refresh active state */
 	timerEvent ( 0 );
 
-	QFile menufile(VARPATH "anyapplet.menu");
+	QFile menufile(VARPATH "menu");
 	int menupos = 0;
 	if (menufile.open(IO_ReadOnly)) {
 		QString text;
@@ -131,19 +131,19 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 
 void AnyApplet::timerEvent(QTimerEvent *)
 {
-	QFile message(VARPATH "anyapplet.msg");
+	QFile message(VARPATH "msg");
 	if (message.open(IO_ReadOnly)) {
 		QString msg = QTextStream(&message).read();
 		popup(msg);
-		unlink(VARPATH "anyapplet.msg");
+		unlink(VARPATH "msg");
 	}
 
-	QFile *listfile = new QFile(VARPATH "anyapplet.active.list");
+	QFile *listfile = new QFile(VARPATH "active.list");
 	if (listfile->open(IO_ReadOnly)) {
-		unlink(VARPATH "anyapplet.active.list");
+		unlink(VARPATH "active.list");
 	} else {
 		delete listfile;
-		listfile = new QFile(VARPATH "anyapplet.fallback.list");
+		listfile = new QFile(VARPATH "fallback.list");
 		if (!listfile->open(IO_ReadOnly)) {
 			popup("Fallback list not present");
 			return;
