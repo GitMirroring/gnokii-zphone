@@ -1,6 +1,7 @@
 /**********************************************************************
 ** Copyright (C) 2002 L.J. Potter ljp@llornkcor.com,
 **                    Robert Griebl sandman@handhelds.org
+**               2003 Pavel Machek pavel@ucw.cz
 **  All rights reserved.
 **
 ** This file may be distributed and/or modified under the terms of the
@@ -45,12 +46,8 @@ private:
 	void showDiscovered();
 
 private:
-	QPixmap m_irdaOnPixmap;
-	QPixmap m_irdaOffPixmap;
-	QPixmap m_irdaDiscoveryOnPixmap;
-	QPixmap m_receiveActivePixmap;
-
 	QPopupMenu *m_popup;
+	QStringList pixmap_list;
 
 	QMap <QString, QString> m_devices;
 
