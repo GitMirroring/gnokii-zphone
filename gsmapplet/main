@@ -30,6 +30,16 @@ while true; do
 done
 }
 
+gprsmode() {
+echo "Disconnect GPRS" > $VARPATH.menu
+echo 'killall pppd' > $VARPATH.sh
+chmod +x $VARPATH.sh
+rm $VARPATH.msg
+echo $PICPATH/template > $VARPATH.fallback.list
+rm $VARPATH.active.list
+irdappp
+}
+
 monitormode() {
 echo "Connect using GPRS" > $VARPATH.menu
 echo "Demo mode" >> $VARPATH.menu
@@ -43,9 +53,9 @@ echo $PICPATH/template > $VARPATH.active.list
 echo "Phonemon exited"
 echo "I see you made a selection..." > $VARPATH.msg
 case `cat $VARPATH.selection` in
-0) echo "You selected GPRS" ;;
+0) gprsmode ;;
 1) demo ;;
-2) ../main ;;
+2) echo $PICPATH/template > $VARPATH.fallback.list; ../main ;;
 esac
 }
 
