@@ -21,29 +21,29 @@
 #include "anyappletimpl.h"
 
 
-IrdaAppletImpl::IrdaAppletImpl()
+AnyAppletImpl::AnyAppletImpl()
     : irda(0), ref(0)
 {
 }
 
-IrdaAppletImpl::~IrdaAppletImpl()
+AnyAppletImpl::~AnyAppletImpl()
 {
     delete irda;
 }
 
-QWidget *IrdaAppletImpl::applet( QWidget *parent )
+QWidget *AnyAppletImpl::applet( QWidget *parent )
 {
     if ( !irda )
-  irda = new IrdaApplet( parent );
+  irda = new AnyApplet( parent );
     return irda;
 }
 
-int IrdaAppletImpl::position() const
+int AnyAppletImpl::position() const
 {
     return 6;
 }
 
-QRESULT IrdaAppletImpl::queryInterface( const QUuid &uuid, QUnknownInterface **iface )
+QRESULT AnyAppletImpl::queryInterface( const QUuid &uuid, QUnknownInterface **iface )
 {
     *iface = 0;
     if ( uuid == IID_QUnknown )
@@ -58,7 +58,7 @@ QRESULT IrdaAppletImpl::queryInterface( const QUuid &uuid, QUnknownInterface **i
 
 Q_EXPORT_INTERFACE()
 {
-    Q_CREATE_INSTANCE( IrdaAppletImpl )
+    Q_CREATE_INSTANCE( AnyAppletImpl )
 }
 
 

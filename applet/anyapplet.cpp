@@ -39,7 +39,7 @@
 
 //===========================================================================
 
-IrdaApplet::IrdaApplet ( QWidget *parent, const char *name )
+AnyApplet::AnyApplet ( QWidget *parent, const char *name )
 		: QWidget ( parent, name )
 {
 	setFixedHeight ( 18 );
@@ -65,19 +65,19 @@ IrdaApplet::IrdaApplet ( QWidget *parent, const char *name )
                 this, SLOT(slotMessage(const QCString&, const QByteArray& ) ) );
 }
 
-void IrdaApplet::show()
+void AnyApplet::show()
 {
 	QWidget::show ( );
 	startTimer ( 2000 );
 }
 
-IrdaApplet::~IrdaApplet()
+AnyApplet::~AnyApplet()
 {
 	if ( m_sockfd >= 0 )
 		::close ( m_sockfd );
 }
 
-void IrdaApplet::popup ( QString message, QString icon )
+void AnyApplet::popup ( QString message, QString icon )
 {
 	if ( !m_popup )
 		m_popup = new QPopupMenu ( this );
@@ -97,12 +97,12 @@ void IrdaApplet::popup ( QString message, QString icon )
 	QTimer::singleShot ( 2000, this, SLOT( popupTimeout ( )));
 }
 
-void IrdaApplet::popupTimeout ( )
+void AnyApplet::popupTimeout ( )
 {
 	m_popup-> hide ( );
 }
 
-bool IrdaApplet::checkIrdaStatus ( )
+bool AnyApplet::checkAnyStatus ( )
 {
 	struct ifreq ifr;
 	strcpy ( ifr. ifr_name, "irda0" );
@@ -113,7 +113,7 @@ bool IrdaApplet::checkIrdaStatus ( )
 	return ( ifr. ifr_flags & IFF_UP );
 }
 
-bool IrdaApplet::setIrdaStatus ( bool b )
+bool AnyApplet::setAnyStatus ( bool b )
 {
 	struct ifreq ifr;
 	strcpy ( ifr. ifr_name, "irda0" );
@@ -125,8 +125,8 @@ bool IrdaApplet::setIrdaStatus ( bool b )
 		ifr. ifr_flags |= IFF_UP;
 	}
 	else {
-		setIrdaDiscoveryStatus ( 0 );
-		setIrdaReceiveStatus ( 0 );
+		setAnyDiscoveryStatus ( 0 );
+		setAnyReceiveStatus ( 0 );
 		ifr. ifr_flags &= ~IFF_UP;
 	}
 
@@ -136,7 +136,7 @@ bool IrdaApplet::setIrdaStatus ( bool b )
 	return true;
 }
 
-bool IrdaApplet::checkIrdaDiscoveryStatus ( )
+bool AnyApplet::checkAnyDiscoveryStatus ( )
 {
 	QFile discovery ( "/proc/sys/net/irda/discovery" );
 
@@ -151,7 +151,7 @@ bool IrdaApplet::checkIrdaDiscoveryStatus ( )
 }
 
 
-bool IrdaApplet::setIrdaDiscoveryStatus ( bool d )
+bool AnyApplet::setAnyDiscoveryStatus ( bool d )
 {
 	QFile discovery ( "/proc/sys/net/irda/discovery" );
 
@@ -163,7 +163,7 @@ bool IrdaApplet::setIrdaDiscoveryStatus ( bool d )
 }
 
 
-bool IrdaApplet::setIrdaReceiveStatus ( bool d )
+bool AnyApplet::setAnyReceiveStatus ( bool d )
 {
 	QCopEnvelope e ( "QPE/Obex", "receive(int)" );
 	e << ( d ? 1 : 0 );
@@ -175,7 +175,7 @@ bool IrdaApplet::setIrdaReceiveStatus ( bool d )
 }
 
 
-void IrdaApplet::showDiscovered ( )
+void AnyApplet::showDiscovered ( )
 {
 //	static Sound snd_found ( "irdaapplet/irdaon" );
 //	static Sound snd_lost ( "irdaapplet/irdaoff" );
@@ -215,7 +215,7 @@ void IrdaApplet::showDiscovered ( )
 		}
 
 		for ( it = m_devices. begin ( ); it != m_devices. end ( ); ) {
-			// qDebug("IrdaMon: delete " + it.currentKey() + "=" + *devicesAvailable[it.currentKey()] + "?");
+			// qDebug("AnyMon: delete " + it.currentKey() + "=" + *devicesAvailable[it.currentKey()] + "?");
 
 			if ( it. data ( ). left ( 3 ) == "+++" ) {
 				popup ( tr( "Lost:" ) + " " + it. data ( ). mid ( 3 ));
@@ -238,7 +238,7 @@ void IrdaApplet::showDiscovered ( )
 	}
 }
 
-void IrdaApplet::mousePressEvent ( QMouseEvent * )
+void AnyApplet::mousePressEvent ( QMouseEvent * )
 {
 	QPopupMenu *menu = new QPopupMenu ( this );
 	QString cmd;
@@ -271,15 +271,15 @@ void IrdaApplet::mousePressEvent ( QMouseEvent * )
 
 	switch (  menu-> exec ( p )) {
 		case 0:
-			setIrdaStatus ( !m_irda_active );
+			setAnyStatus ( !m_irda_active );
 			timerEvent ( 0 );
 			break;
 		case 1:
-			setIrdaDiscoveryStatus ( !m_irda_discovery_active );
+			setAnyDiscoveryStatus ( !m_irda_discovery_active );
 			timerEvent ( 0 );
 			break;
 		case 2:
-			setIrdaReceiveStatus ( !m_receive_active );
+			setAnyReceiveStatus ( !m_receive_active );
 			timerEvent( 0 );
 			break;
 	}
@@ -287,7 +287,7 @@ void IrdaApplet::mousePressEvent ( QMouseEvent * )
 	delete menu;
 }
 
-void IrdaApplet::timerEvent ( QTimerEvent * )
+void AnyApplet::timerEvent ( QTimerEvent * )
 {
 	bool oldactive = m_irda_active;
 	bool olddiscovery = m_irda_discovery_active;
@@ -298,8 +298,8 @@ void IrdaApplet::timerEvent ( QTimerEvent * )
 		m_receive_state_changed = false;
 	}
 
-	m_irda_active = checkIrdaStatus ( );
-	m_irda_discovery_active = checkIrdaDiscoveryStatus ( );
+	m_irda_active = checkAnyStatus ( );
+	m_irda_discovery_active = checkAnyDiscoveryStatus ( );
 
 	if ( m_irda_discovery_active )
 		showDiscovered ( );
@@ -308,7 +308,7 @@ void IrdaApplet::timerEvent ( QTimerEvent * )
 		update ( );
 }
 
-void IrdaApplet::paintEvent ( QPaintEvent * )
+void AnyApplet::paintEvent ( QPaintEvent * )
 {
 	QPainter p ( this );
 
@@ -327,22 +327,22 @@ void IrdaApplet::paintEvent ( QPaintEvent * )
  * a and b will temp enable the IrDa device and disable will disable it again if it wasn't on
  * c) listDevices: We will return a list of known devices
  */
-void IrdaApplet::slotMessage( const QCString& str, const QByteArray& ar ) {
-    if ( str == "enableIrda()") {
-        m_wasOn = checkIrdaStatus();
-        m_wasDiscover = checkIrdaDiscoveryStatus();
+void AnyApplet::slotMessage( const QCString& str, const QByteArray& ar ) {
+    if ( str == "enableAny()") {
+        m_wasOn = checkAnyStatus();
+        m_wasDiscover = checkAnyDiscoveryStatus();
         if (!m_wasOn)  {
-            setIrdaStatus( true );
+            setAnyStatus( true );
         }
         if ( !m_wasDiscover ) {
-            setIrdaDiscoveryStatus ( true );
+            setAnyDiscoveryStatus ( true );
         }
-    } else if ( str == "disableIrda()") {
+    } else if ( str == "disableAny()") {
         if (!m_wasOn)  {
-            setIrdaStatus( false );
+            setAnyStatus( false );
         }
         if ( !m_wasDiscover ) {
-            setIrdaDiscoveryStatus ( false );
+            setAnyDiscoveryStatus ( false );
         }
     } else if ( str == "listDevices()") {
         QCopEnvelope e("QPE/IrDaAppletBack", "devices(QStringList)");

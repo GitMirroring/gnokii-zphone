@@ -22,13 +22,13 @@
 
 #include <qpe/taskbarappletinterface.h>
 
-class IrdaApplet;
+class AnyApplet;
 
-class IrdaAppletImpl : public TaskbarAppletInterface
+class AnyAppletImpl : public TaskbarAppletInterface
 {
 public:
-    IrdaAppletImpl();
-    virtual ~IrdaAppletImpl();
+    AnyAppletImpl();
+    virtual ~AnyAppletImpl();
 
     QRESULT queryInterface( const QUuid&, QUnknownInterface** );
     Q_REFCOUNT
@@ -37,7 +37,7 @@ public:
     virtual int position() const;
 
 private:
-    IrdaApplet *irda;
+    AnyApplet *irda;
     ulong ref;
 };
 

@@ -21,13 +21,13 @@
 #include <qpopupmenu.h>
 #include <qmap.h>
 
-class IrdaApplet : public QWidget
+class AnyApplet : public QWidget
 {
 	Q_OBJECT
 
 public:
-	IrdaApplet( QWidget *parent = 0, const char *name = 0 );
-	~IrdaApplet();
+	AnyApplet( QWidget *parent = 0, const char *name = 0 );
+	~AnyApplet();
 
 	virtual void show ( );
 
@@ -43,11 +43,11 @@ private slots:
 private:
 	void popup( QString message, QString icon = QString::null );
 
-	bool checkIrdaStatus ( );
-	bool setIrdaStatus ( bool );
-	bool checkIrdaDiscoveryStatus ();
-	bool setIrdaDiscoveryStatus ( bool );
-	bool setIrdaReceiveStatus ( bool );
+	bool checkAnyStatus ( );
+	bool setAnyStatus ( bool );
+	bool checkAnyDiscoveryStatus ();
+	bool setAnyDiscoveryStatus ( bool );
+	bool setAnyReceiveStatus ( bool );
 
 	void showDiscovered();
 
