@@ -2,7 +2,6 @@
 ** Copyright (C) 2002 David Woodhouse <dwmw2@infradead.org>
 **                    Max Reiss <harlekin@handhelds.org> [trivial stuff]
 **                    Robert Griebl <sandman@handhelds.org>
-**                    Holger Freyther <zecke@handhelds.org> QCOP Interface
 **                    Pavel Machek <pavel@ucw.cz>
 **
 ** This file may be distributed and/or modified under the terms of the
@@ -58,8 +57,8 @@ AnyApplet::AnyApplet ( QWidget *parent, const char *name )
 	m_wasDiscover = false;
 
         QCopChannel* chan = new QCopChannel("QPE/AnyApplet", this );
-        connect(chan, SIGNAL(received(const QCString&,const QByteArray&) ),
-                this, SLOT(slotMessage(const QCString&, const QByteArray& ) ) );
+        connect(chan, SIGNAL(received(const QCString&, const QByteArray&) ),
+                this, SLOT(slotMessage(const QCString&, const QByteArray&) ));
 }
 
 void AnyApplet::show()
@@ -165,39 +164,34 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 	/* Refresh active state */
 	timerEvent ( 0 );
 
-	if ( !m_devices. isEmpty ( )) {
-		menu-> insertItem ( tr( "Discovered Device:" ), 9 );
+	QFile menufile(VARPATH "anyapplet.menu");
+	int menupos = 0;
+	if ( menufile.open(IO_ReadOnly)) {
+		QString text;
+		QStringList list =  QStringList::split("\n", QTextStream(&menufile).read());
 
-		for ( QMap<QString, QString>::Iterator it = m_devices. begin ( ); it != m_devices. end ( ); ++it )
-			menu-> insertItem ( *it );
+		for (QStringList::Iterator lit = list.begin(); lit != list.end(); ++lit ) {
+			const QString &line = *lit;
+			if (line == "---")
+				menu->insertSeparator();
+			else
+				menu->insertItem(line, menupos++);
+		}
+	}
+	QPoint p = mapToGlobal(QPoint(0, 0));
+	QSize s = menu->sizeHint();
+	p = QPoint(p.x() + (width() / 2) - (s.width() / 2), p.y() - s.height());
 
-		menu-> insertSeparator ( );
+	int menuitem = menu->exec(p);
+	char buf[10240];
+	sprintf(buf, VARPATH "/anyapplet.sh %d", menuitem);
+	if (system( (const char *) buf )) {
+		/* Strange, did exec fail? */
 	}
 
-	menu-> insertItem ( "First item", 0 );
-	menu-> insertItem ( "Second item", 1 );
-	menu-> insertItem ( "Third item", 2 );
-
-	QPoint p = mapToGlobal ( QPoint ( 0, 0 ) );
-	QSize s = menu-> sizeHint ( );
-
-	p = QPoint ( p. x ( ) + ( width ( ) / 2 ) - ( s. width ( ) / 2 ), p. y ( ) - s. height ( ));
-
-	switch (menu->exec(p)) {
-		case 0:
-			popup("You selected first menu item");
-			timerEvent ( 0 );
-			break;
-		case 1:
-			popup("You selected second menu item");
-			timerEvent ( 0 );
-			break;
-		case 2:
-			popup("You selected third one");
-			timerEvent( 0 );
-			break;
-	}
-
+	/* Refresh again to pick up messages */
+	timerEvent ( 0 );
+		
 	delete menu;
 }
 
