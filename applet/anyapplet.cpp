@@ -40,6 +40,8 @@
 
 //===========================================================================
 
+#define VARPATH "/tmp/"
+
 AnyApplet::AnyApplet ( QWidget *parent, const char *name )
 		: QWidget ( parent, name )
 {
@@ -201,6 +203,13 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 
 void AnyApplet::timerEvent ( QTimerEvent * )
 {
+	QFile message(VARPATH "anyapplet.msg");
+	if (message.open(IO_ReadOnly)) {
+		QString msg = QTextStream(&message).read();
+		popup(msg);
+		unlink(VARPATH "anyapplet.msg");
+	}
+
 	if (1)
 		showDiscovered ();
 
@@ -221,6 +230,6 @@ void AnyApplet::paintEvent ( QPaintEvent * )
 		p. drawPixmap( 0, 1, m_receiveActivePixmap );
 }
 
-void AnyApplet::slotMessage( const QCString& str, const QByteArray& ar )
+void AnyApplet::slotMessage(const QCString&, const QByteArray&)
 {
 }
