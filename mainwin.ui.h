@@ -28,6 +28,7 @@ public:
 
     QProgressBar* battery_bar;
     QPushButton* refresh_button;
+    QPushButton* sms_button;
     QProgressBar* signal_bar;
     QLabel* signal_label;
     QLabel* battery_label;
@@ -35,7 +36,7 @@ public:
 
 public slots:
     virtual void refresh();
-
+    virtual void sms_clicked();
 };
 
 #endif // MAINWIN_H

@@ -38,6 +38,10 @@ mainwin::mainwin( QWidget* parent,  const char* name, bool modal, WFlags fl )
     refresh_button->setGeometry( QRect( 130, 110, 101, 21 ) ); 
     refresh_button->setText( tr( "Refresh" ) );
 
+    sms_button = new QPushButton( this, "sms_button" );
+    sms_button->setGeometry( QRect( 10, 110, 90, 21 ) ); 
+    sms_button->setText( tr( "SMS" ) );
+
     signal_bar = new QProgressBar( this, "signal_bar" );
     signal_bar->setGeometry( QRect( 100, 40, 130, 26 ) ); 
 
@@ -55,6 +59,7 @@ mainwin::mainwin( QWidget* parent,  const char* name, bool modal, WFlags fl )
 
     // signals and slots connections
     connect( refresh_button, SIGNAL( clicked() ), this, SLOT( refresh() ) );
+    connect( sms_button, SIGNAL( clicked() ), this, SLOT( sms_clicked() ) );
 }
 
 /*  
