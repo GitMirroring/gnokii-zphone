@@ -1,0 +1,27 @@
+#!/bin/bash
+
+show() {
+echo $PICPATH/signal$SIGNAL > $VARPATH.active.list
+echo $PICPATH/bat$BATT >> $VARPATH.active.list
+}
+
+demo() {
+SIGNAL=0
+BATT=0
+while true; do
+    SIGNAL=$[SIGNAL+1]
+    BATT=$[BATT+1]
+    if [ $SIGNAL == 15 ]; then SIGNAL=0; fi
+    if [ $BATT == 14 ]; then BATT=0; fi
+    show
+    sleep 1
+done
+}
+
+VARPATH=/tmp/anyapplet
+PICPATH=../../../../../../../home/pavel/sf/zphone/gsmapplet/pics/
+echo "Connect using GPRS" > $VARPATH.menu
+rm $VARPATH.msg
+echo $PICPATH/problem > $VARPATH.fallback.list
+echo $PICPATH/template > $VARPATH.active.list
+demo
