@@ -1,10 +1,17 @@
 /****************************************************************************
-** Form implementation generated from reading ui file 'smssend.ui'
-**
-** Created: Mon Jul 14 23:16:29 2003
-**      by:  The User Interface Compiler (uic)
-**
-** WARNING! All changes made in this file will be lost!
+
+  Copyright 2003 Pavel Machek <pavel@ucw.cz>
+
+  This is free software; you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation; either version 2 of the License, or
+  (at your option) any later version.
+
+  This is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
 ****************************************************************************/
 #include "smssend.ui.h"
 
