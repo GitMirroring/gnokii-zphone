@@ -42,13 +42,6 @@ private slots:
 
 private:
 	void popup( QString message, QString icon = QString::null );
-
-	bool checkAnyStatus ( );
-	bool setAnyStatus ( bool );
-	bool checkAnyDiscoveryStatus ();
-	bool setAnyDiscoveryStatus ( bool );
-	bool setAnyReceiveStatus ( bool );
-
 	void showDiscovered();
 
 private:
@@ -57,18 +50,11 @@ private:
 	QPixmap m_irdaDiscoveryOnPixmap;
 	QPixmap m_receiveActivePixmap;
 
-	bool m_irda_active;
-	bool m_irda_discovery_active;
-	bool m_receive_active;
-	bool m_receive_state_changed;
-
 	QPopupMenu *m_popup;
-
-	int m_sockfd;
 
 	QMap <QString, QString> m_devices;
 
-                bool m_wasOn; // if IrDa was enabled
+	bool m_wasOn; // if IrDa was enabled
 	bool m_wasDiscover;
 };
 

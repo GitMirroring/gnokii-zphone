@@ -3,6 +3,7 @@
 **                    Max Reiss <harlekin@handhelds.org> [trivial stuff]
 **                    Robert Griebl <sandman@handhelds.org>
 **                    Holger Freyther <zecke@handhelds.org> QCOP Interface
+**                    Pavel Machek <pavel@ucw.cz>
 **
 ** This file may be distributed and/or modified under the terms of the
 ** GNU General Public License version 2 as published by the Free Software
@@ -45,141 +46,57 @@ AnyApplet::AnyApplet ( QWidget *parent, const char *name )
 	setFixedHeight ( 18 );
 	setFixedWidth ( 14 );
 
-	m_sockfd = ::socket ( PF_INET, SOCK_DGRAM, IPPROTO_IP );
-
-	m_irdaOnPixmap          = Resource::loadPixmap( "irdaapplet/irdaon" );
-	m_irdaOffPixmap         = Resource::loadPixmap( "irdaapplet/irdaoff" );
+	m_irdaOnPixmap          = Resource::loadPixmap( "irdaapplet/irdaoff" );
+	m_irdaOffPixmap         = Resource::loadPixmap( "irdaapplet/irdaon" );
 	m_irdaDiscoveryOnPixmap = Resource::loadPixmap( "irdaapplet/magglass" );
 	m_receiveActivePixmap   = Resource::loadPixmap( "irdaapplet/receive" );
 
-	m_irda_active = false;
-	m_irda_discovery_active = false;
-	m_receive_active = false;
-	m_receive_state_changed = false;
 	m_popup = 0;
-                m_wasOn = false;
-                m_wasDiscover = false;
+	m_wasOn = false;
+	m_wasDiscover = false;
 
-        QCopChannel* chan = new QCopChannel("QPE/IrDaApplet", this );
+        QCopChannel* chan = new QCopChannel("QPE/AnyApplet", this );
         connect(chan, SIGNAL(received(const QCString&,const QByteArray&) ),
                 this, SLOT(slotMessage(const QCString&, const QByteArray& ) ) );
 }
 
 void AnyApplet::show()
 {
-	QWidget::show ( );
-	startTimer ( 2000 );
+	QWidget::show ();
+	startTimer (2000);
 }
 
 AnyApplet::~AnyApplet()
 {
-	if ( m_sockfd >= 0 )
-		::close ( m_sockfd );
 }
 
-void AnyApplet::popup ( QString message, QString icon )
+void AnyApplet::popup(QString message, QString icon)
 {
 	if ( !m_popup )
 		m_popup = new QPopupMenu ( this );
 
-	m_popup-> clear ( );
+	m_popup-> clear ();
 
-	if ( icon. isEmpty ( ))
-		m_popup-> insertItem ( message, 0 );
+	if (icon.isEmpty())
+		m_popup->insertItem( message, 0 );
 	else
-		m_popup-> insertItem ( QIconSet ( Resource::loadPixmap ( icon )), message, 0 );
+		m_popup->insertItem( QIconSet ( Resource::loadPixmap ( icon )), message, 0 );
 
 	QPoint p = mapToGlobal ( QPoint ( 0, 0 ));
-	QSize s = m_popup-> sizeHint ( );
-	m_popup-> popup ( QPoint ( p. x ( ) + ( width ( ) / 2 ) - ( s. width ( ) / 2 ),
-	                           p. y ( ) - s. height ( )));
+	QSize s = m_popup-> sizeHint();
+	m_popup-> popup ( QPoint ( p.x() + ( width() / 2 ) - ( s.width() / 2 ),
+	                           p.y() - s.height()));
 
-	QTimer::singleShot ( 2000, this, SLOT( popupTimeout ( )));
+	QTimer::singleShot ( 2000, this, SLOT(popupTimeout()));
 }
 
-void AnyApplet::popupTimeout ( )
+void AnyApplet::popupTimeout()
 {
-	m_popup-> hide ( );
+	m_popup->hide();
 }
-
-bool AnyApplet::checkAnyStatus ( )
-{
-	struct ifreq ifr;
-	strcpy ( ifr. ifr_name, "irda0" );
-
-	if ( ::ioctl ( m_sockfd, SIOCGIFFLAGS, &ifr ) < 0 )
-		return false;
-
-	return ( ifr. ifr_flags & IFF_UP );
-}
-
-bool AnyApplet::setAnyStatus ( bool b )
-{
-	struct ifreq ifr;
-	strcpy ( ifr. ifr_name, "irda0" );
-
-	if ( ::ioctl ( m_sockfd, SIOCGIFFLAGS, &ifr ) < 0 )
-		return false;
-
-	if ( b ) {
-		ifr. ifr_flags |= IFF_UP;
-	}
-	else {
-		setAnyDiscoveryStatus ( 0 );
-		setAnyReceiveStatus ( 0 );
-		ifr. ifr_flags &= ~IFF_UP;
-	}
-
-	if ( ::ioctl ( m_sockfd, SIOCSIFFLAGS, &ifr ) < 0 )
-		return false;
-
-	return true;
-}
-
-bool AnyApplet::checkAnyDiscoveryStatus ( )
-{
-	QFile discovery ( "/proc/sys/net/irda/discovery" );
-
-	QString streamIn = "0";
-
-	if ( discovery. open ( IO_ReadOnly )) {
-		QTextStream stream ( &discovery );
-		streamIn = stream. read ( );
-	}
-
-	return streamIn. toInt ( ) > 0;
-}
-
-
-bool AnyApplet::setAnyDiscoveryStatus ( bool d )
-{
-	QFile discovery ( "/proc/sys/net/irda/discovery" );
-
-	if ( discovery. open ( IO_WriteOnly | IO_Raw )) {
-		discovery.putch ( d ? '1' : '0' );
-		return true;
-	}
-	return false;
-}
-
-
-bool AnyApplet::setAnyReceiveStatus ( bool d )
-{
-	QCopEnvelope e ( "QPE/Obex", "receive(int)" );
-	e << ( d ? 1 : 0 );
-
-	m_receive_active = d;
-	m_receive_state_changed = true;
-
-	return true;
-}
-
 
 void AnyApplet::showDiscovered ( )
 {
-//	static Sound snd_found ( "irdaapplet/irdaon" );
-//	static Sound snd_lost ( "irdaapplet/irdaoff" );
-
 	QFile discovery ( "/proc/net/irda/discovery" );
 
 	if ( discovery. open ( IO_ReadOnly )) {
@@ -246,9 +163,7 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 	/* Refresh active state */
 	timerEvent ( 0 );
 
-	//	menu->insertItem( tr("More..."), 4 );
-
-	if ( m_irda_active && !m_devices. isEmpty ( )) {
+	if ( !m_devices. isEmpty ( )) {
 		menu-> insertItem ( tr( "Discovered Device:" ), 9 );
 
 		for ( QMap<QString, QString>::Iterator it = m_devices. begin ( ); it != m_devices. end ( ); ++it )
@@ -257,29 +172,26 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 		menu-> insertSeparator ( );
 	}
 
-	menu-> insertItem ( m_irda_active ? tr( "Disable IrDA" ) : tr( "Enable IrDA" ), 0 );
-
-	if ( m_irda_active ) {
-		menu-> insertItem ( m_irda_discovery_active ? tr( "Disable Discovery" ) : tr( "Enable Discovery" ), 1 );
-		menu-> insertItem ( m_receive_active ? tr( "Disable Receive" ) : tr( "Enable Receive" ), 2 );
-	}
+	menu-> insertItem ( "First item", 0 );
+	menu-> insertItem ( "Second item", 1 );
+	menu-> insertItem ( "Third item", 2 );
 
 	QPoint p = mapToGlobal ( QPoint ( 0, 0 ) );
 	QSize s = menu-> sizeHint ( );
 
 	p = QPoint ( p. x ( ) + ( width ( ) / 2 ) - ( s. width ( ) / 2 ), p. y ( ) - s. height ( ));
 
-	switch (  menu-> exec ( p )) {
+	switch (menu->exec(p)) {
 		case 0:
-			setAnyStatus ( !m_irda_active );
+			popup("You selected first menu item");
 			timerEvent ( 0 );
 			break;
 		case 1:
-			setAnyDiscoveryStatus ( !m_irda_discovery_active );
+			popup("You selected second menu item");
 			timerEvent ( 0 );
 			break;
 		case 2:
-			setAnyReceiveStatus ( !m_receive_active );
+			popup("You selected third one");
 			timerEvent( 0 );
 			break;
 	}
@@ -289,69 +201,26 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 
 void AnyApplet::timerEvent ( QTimerEvent * )
 {
-	bool oldactive = m_irda_active;
-	bool olddiscovery = m_irda_discovery_active;
-	bool receiveUpdate = false;
+	if (1)
+		showDiscovered ();
 
-	if ( m_receive_state_changed ) {
-		receiveUpdate = true;
-		m_receive_state_changed = false;
-	}
-
-	m_irda_active = checkAnyStatus ( );
-	m_irda_discovery_active = checkAnyDiscoveryStatus ( );
-
-	if ( m_irda_discovery_active )
-		showDiscovered ( );
-
-	if (( m_irda_active != oldactive ) || ( m_irda_discovery_active != olddiscovery ) || receiveUpdate )
-		update ( );
+	if (1)
+		update ();
 }
 
 void AnyApplet::paintEvent ( QPaintEvent * )
 {
 	QPainter p ( this );
 
-	p. drawPixmap ( 0, 1, m_irda_active ? m_irdaOnPixmap : m_irdaOffPixmap );
+	p. drawPixmap ( 0, 1, m_irdaOnPixmap );
 
-	if ( m_irda_discovery_active )
-                                p. drawPixmap( 0, 1, m_irdaDiscoveryOnPixmap );
+	if (1)
+		p. drawPixmap( 0, 1, m_irdaDiscoveryOnPixmap );
 
-	if ( m_receive_active )
+	if (1)
 		p. drawPixmap( 0, 1, m_receiveActivePixmap );
 }
-/*
- * We know 3 calls
- * a) enable
- * b) disable
- * a and b will temp enable the IrDa device and disable will disable it again if it wasn't on
- * c) listDevices: We will return a list of known devices
- */
-void AnyApplet::slotMessage( const QCString& str, const QByteArray& ar ) {
-    if ( str == "enableAny()") {
-        m_wasOn = checkAnyStatus();
-        m_wasDiscover = checkAnyDiscoveryStatus();
-        if (!m_wasOn)  {
-            setAnyStatus( true );
-        }
-        if ( !m_wasDiscover ) {
-            setAnyDiscoveryStatus ( true );
-        }
-    } else if ( str == "disableAny()") {
-        if (!m_wasOn)  {
-            setAnyStatus( false );
-        }
-        if ( !m_wasDiscover ) {
-            setAnyDiscoveryStatus ( false );
-        }
-    } else if ( str == "listDevices()") {
-        QCopEnvelope e("QPE/IrDaAppletBack", "devices(QStringList)");
 
-        QStringList list;
-        QMap<QString, QString>::Iterator it;
-        for (it = m_devices.begin(); it != m_devices.end(); ++it )
-            list << (*it);
-
-        e << list;
-    }
+void AnyApplet::slotMessage( const QCString& str, const QByteArray& ar )
+{
 }
