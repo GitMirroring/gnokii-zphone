@@ -118,7 +118,7 @@ void AnyApplet::mousePressEvent ( QMouseEvent * )
 
 	int menuitem = menu->exec(p);
 	char buf[10240];
-	sprintf(buf, VARPATH "/anyapplet.sh %d", menuitem);
+	sprintf(buf, VARPATH "sh %d", menuitem);
 	if (system( (const char *) buf )) {
 		/* Strange, did exec fail? */
 	}

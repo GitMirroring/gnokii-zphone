@@ -42,7 +42,7 @@ void refresh()
 #define PICPATH "../../../../../../../home/pavel/sf/zphone/gsmapplet/pics/"
 		fprintf(stderr, "Data okay\n");
 		fprintf(f, PICPATH "batt%d\n", (int) batterylevel/8);
-		fprintf(f, PICPATH "signal%d\n", (int) rflevel/5);
+		fprintf(f, PICPATH "signal%d\n", (int) rflevel/2);
 		fclose(f);
 	}
 }

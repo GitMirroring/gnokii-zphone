@@ -30,10 +30,29 @@ while true; do
 done
 }
 
-VARPATH=/tmp/anyapplet
-PICPATH=../../../../../../../home/pavel/sf/zphone/gsmapplet/pics/
+monitormode() {
 echo "Connect using GPRS" > $VARPATH.menu
+echo "Demo mode" >> $VARPATH.menu
+echo "Gnokii GUI" >> $VARPATH.menu
+echo 'echo $1 > ' $VARPATH.selection '; killall phonemon' > $VARPATH.sh
+chmod +x $VARPATH.sh
 rm $VARPATH.msg
 echo $PICPATH/problem > $VARPATH.fallback.list
 echo $PICPATH/template > $VARPATH.active.list
-demo
+./phonemon > /dev/null 2>&1
+echo "Phonemon exited"
+echo "I see you made a selection..." > $VARPATH.msg
+case `cat $VARPATH.selection` in
+0) echo "You selected GPRS" ;;
+1) demo ;;
+2) ../main ;;
+esac
+}
+
+VARPATH=/tmp/anyapplet
+PICPATH=../../../../../../../home/pavel/sf/zphone/gsmapplet/pics/
+qpe > /dev/null 2> /dev/null &
+sleep 1
+while true; do
+    monitormode
+done
